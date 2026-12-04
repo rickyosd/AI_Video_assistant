@@ -1,0 +1,16 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+downloades/
+downloads/
+vector_db/
+installed_packages.txt
+test.wav
+*.mp3
+*.mp4
+*.wav
+*.webm
+*.m4a
+run_log.txt
