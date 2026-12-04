@@ -122,3 +122,5 @@ groq
 langchain-groq
 langchain-core
 langchain-text-splitters
+langchain-community
+fastembed
