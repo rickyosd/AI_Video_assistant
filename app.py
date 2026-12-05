@@ -34,9 +34,20 @@ def run_pipeline(source: str, language: str, status) -> dict:
     """Same steps as the CLI version, but reports progress to the UI."""
     status.update(label="Downloading / chunking audio...")
     chunks = process_input(source)
+    if not chunks:
+        raise ValueError(
+            "No audio could be extracted from this file. Check that the file has "
+            "an audio track and that ffmpeg is installed (packages.txt)."
+        )
 
     status.update(label="Transcribing audio...")
     transcript = transcribe_all(chunks, language)
+    if not transcript or not str(transcript).strip():
+        raise ValueError(
+            "Transcription returned no text. The audio may be silent or too short, "
+            "or the transcription step failed on the server (check Whisper / "
+            "SARVAM_API_KEY / ffmpeg)."
+        )
 
     status.update(label="Generating title...")
     title = generate_title(transcript)
