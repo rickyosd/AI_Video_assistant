@@ -9,3 +9,12 @@ __pycache__/
 .env
 models/
 downloads/
+.env
+vector_db/
+downloads/
+downloades/
+*.wav
+transcript.txt
+result.txt
+run_log.txt
+frozen.txt

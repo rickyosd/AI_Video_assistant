@@ -1,10 +1,16 @@
 import os
-import sys, os
+import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tempfile
+
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
-os.environ["HF_HOME"] = r"D:\hf_cache"
-os.environ["HF_HUB_CACHE"] = r"D:\hf_cache\hub"
+
+# Windows PC: keep model cache on the D drive. Cloud/Linux: use default paths.
+IS_WINDOWS = os.name == "nt"
+if IS_WINDOWS and os.path.exists("D:\\"):
+    os.environ["HF_HOME"] = r"D:\hf_cache"
+    os.environ["HF_HUB_CACHE"] = r"D:\hf_cache\hub"
+
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -67,12 +73,21 @@ if "messages" not in st.session_state:
 # ---------- Sidebar: input ----------
 with st.sidebar:
     st.header("🎬 Input")
-    input_mode = st.radio("Source type", ["YouTube URL", "Upload file"])
+
+    # On the hosted version, default to file upload (YouTube often blocks cloud servers)
+    default_mode = 0 if IS_WINDOWS else 1
+    input_mode = st.radio("Source type", ["YouTube URL", "Upload file"], index=default_mode)
     language = st.selectbox("Language", ["english", "hinglish"])
 
     source = None
+
     if input_mode == "YouTube URL":
-        source = st.text_input("YouTube URL")
+        source = st.text_input("YouTube URL").strip() or None
+        if not IS_WINDOWS:
+            st.caption(
+                "⚠️ YouTube blocks downloads from cloud servers, so this may fail "
+                "on the hosted version. Use **Upload file** for reliable results."
+            )
     else:
         uploaded = st.file_uploader(
             "Audio / video file",
@@ -105,7 +120,15 @@ if run_clicked:
                 status.update(label="Done!", state="complete", expanded=False)
             except Exception as e:
                 status.update(label="Failed", state="error")
-                st.error(f"Pipeline failed: {e}")
+                msg = str(e)
+                if "403" in msg or "forbidden" in msg.lower() or "blocked" in msg.lower():
+                    st.error(
+                        "YouTube blocked the download from this server. "
+                        "Please choose **Upload file** in the sidebar and upload the "
+                        "audio/video instead."
+                    )
+                else:
+                    st.error(f"Pipeline failed: {e}")
 
 
 # ---------- Main view ----------
