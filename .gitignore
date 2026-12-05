@@ -9,6 +9,3 @@ __pycache__/
 .env
 models/
 downloads/
-downloades/
-vector_db/
-transcript.txt

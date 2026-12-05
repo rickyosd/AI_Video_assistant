@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from faster_whisper import WhisperModel
 import numpy as np
 from pydub import AudioSegment
-
+model = WhisperModel("base", device="cpu", compute_type="int8")
 # Load environment variables
 load_dotenv(override=True)
 
