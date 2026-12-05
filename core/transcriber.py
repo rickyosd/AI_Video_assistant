@@ -1,21 +1,31 @@
-
 import os
+import tempfile
+
 from dotenv import load_dotenv
 from faster_whisper import WhisperModel
 import numpy as np
 from pydub import AudioSegment
-model = WhisperModel("base", device="cpu", compute_type="int8")
+
 # Load environment variables
 load_dotenv(override=True)
 
-# All processing directories on D drive
-DOWNLOAD_DIR = r"D:\VideoAgent\downloads"
-TEMP_DIR = r"D:\VideoAgent\temp"
-OUTPUT_DIR = r"D:\VideoAgent\output"
-MODEL_DIR = r"D:\hf_cache\whisper"
+# Windows PC with a D drive: keep everything there (same as before).
+# Cloud / Linux: use the temp folder and the default model cache.
+ON_WINDOWS_D = os.name == "nt" and os.path.exists("D:\\")
+
+if ON_WINDOWS_D:
+    BASE_DIR = r"D:\VideoAgent"
+    MODEL_DIR = r"D:\hf_cache\whisper"
+else:
+    BASE_DIR = os.path.join(tempfile.gettempdir(), "VideoAgent")
+    MODEL_DIR = None  # faster-whisper uses its default cache
+
+DOWNLOAD_DIR = os.path.join(BASE_DIR, "downloads")
+TEMP_DIR = os.path.join(BASE_DIR, "temp")
+OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 
 # Create directories automatically
-for folder in [DOWNLOAD_DIR, TEMP_DIR, OUTPUT_DIR, MODEL_DIR]:
+for folder in [DOWNLOAD_DIR, TEMP_DIR, OUTPUT_DIR] + ([MODEL_DIR] if MODEL_DIR else []):
     os.makedirs(folder, exist_ok=True)
 
 # Whisper configuration
@@ -32,14 +42,18 @@ WHISPER_LANG = {
 
 
 def _get_model():
+    """Load the Whisper model once, on first use."""
     global _model
 
     if _model is None:
+        kwargs = {}
+        if MODEL_DIR:
+            kwargs["download_root"] = MODEL_DIR
         _model = WhisperModel(
             MODEL_SIZE,
             device="cpu",
             compute_type="int8",
-            download_root=MODEL_DIR,
+            **kwargs,
         )
 
     return _model
@@ -59,6 +73,22 @@ def _load_audio(path):
     )
 
 
+def _run_whisper(audio, lang, duration, use_vad):
+    segments, _ = _get_model().transcribe(
+        audio,
+        language=lang,
+        beam_size=1,
+        vad_filter=use_vad,
+    )
+
+    texts = []
+    for seg in segments:
+        texts.append(seg.text.strip())
+        print(f"  {seg.end:.0f}s / {duration:.0f}s", flush=True)
+
+    return texts
+
+
 def transcribe(audio_path, language=None):
 
     if not os.path.exists(audio_path):
@@ -75,29 +105,16 @@ def transcribe(audio_path, language=None):
     audio = _load_audio(audio_path)
     duration = len(audio) / 16000
 
-    print(
-        f"Audio length: {duration / 60:.1f} min",
-        flush=True
-    )
+    print(f"Audio length: {duration / 60:.1f} min", flush=True)
 
-    segments, _ = _get_model().transcribe(
-        audio,
-        language=lang,
-        beam_size=1,
-        vad_filter=True,
-    )
+    texts = _run_whisper(audio, lang, duration, use_vad=True)
 
-    texts = []
+    # If the voice-activity filter removed everything, try once without it
+    if not any(texts):
+        print("VAD removed all speech, retrying without VAD...", flush=True)
+        texts = _run_whisper(audio, lang, duration, use_vad=False)
 
-    for seg in segments:
-        texts.append(seg.text.strip())
-
-        print(
-            f"  {seg.end:.0f}s / {duration:.0f}s",
-            flush=True
-        )
-
-    return " ".join(texts)
+    return " ".join(t for t in texts if t)
 
 
 def transcribe_all(chunks, language=None):
