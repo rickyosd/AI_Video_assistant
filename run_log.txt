@@ -1,17 +1,0 @@
-WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one
-[download]   0.0% of    7.89MiB at  260.16KiB/s ETA 00:31Detected YouTube URL. Downloading audio...
-[download]   0.0% of    7.89MiB at  461.96KiB/s ETA 00:17[download]   0.1% of    7.89MiB at  978.57KiB/s ETA 00:08[download]   0.2% of    7.89MiB at    1.82MiB/s ETA 00:04[download]   0.4% of    7.89MiB at    1.54MiB/s ETA 00:05[download]   0.8% of    7.89MiB at  865.04KiB/s ETA 00:09[download]   1.6% of    7.89MiB at    1.41MiB/s ETA 00:05[download]   3.2% of    7.89MiB at    2.52MiB/s ETA 00:03[download]   6.3% of    7.89MiB at    3.87MiB/s ETA 00:01[download]  12.7% of    7.89MiB at    4.96MiB/s ETA 00:01[download]  25.3% of    7.89MiB at    3.65MiB/s ETA 00:01[download]  50.7% of    7.89MiB at    4.38MiB/s ETA 00:00[download] 100.0% of    7.89MiB at    4.96MiB/s ETA 00:00[download] 100% of    7.89MiB in 00:00:01 at 4.48MiB/s                                                         Chunking audio...
-Audio ready — 1 chunk(s) created.
-Transcribing chunk 1/1...
-Traceback (most recent call last):
-  File "C:\Users\Ricky\Desktop\video agent\test.py", line 18, in <module>
-    transcript = transcribe_all(chunks, language=language)
-  File "C:\Users\Ricky\Desktop\video agent\core\transcriber.py", line 45, in transcribe_all
-    parts.append(transcribe(c, language=language))
-                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Ricky\Desktop\video agent\core\transcriber.py", line 28, in transcribe
-    response.raise_for_status()
-    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "C:\Users\Ricky\Desktop\video agent\.venv\Lib\site-packages\requests\models.py", line 1167, in raise_for_status
-    raise HTTPError(http_error_msg, response=self)
-requests.exceptions.HTTPError: 400 Client Error: Bad Request for url: https://api.sarvam.ai/speech-to-text-translate
