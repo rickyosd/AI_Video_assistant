@@ -40,6 +40,20 @@ def run_pipeline(source: str, language: str, status) -> dict:
             "an audio track and that ffmpeg is installed (packages.txt)."
         )
 
+    # --- Diagnostics: show what the chunk files look like ---
+    try:
+        from pydub import AudioSegment
+        for c in chunks[:5]:
+            seg = AudioSegment.from_file(c)
+            st.write(
+                f"Chunk `{os.path.basename(str(c))}`: "
+                f"{os.path.getsize(c) / 1024:.0f} KB, "
+                f"{seg.duration_seconds:.1f} s, "
+                f"loudest peak {seg.max_dBFS:.1f} dBFS"
+            )
+    except Exception as diag_err:
+        st.write(f"Diagnostics failed: {diag_err}")
+
     status.update(label="Transcribing audio...")
     transcript = transcribe_all(chunks, language)
     if not transcript or not str(transcript).strip():
