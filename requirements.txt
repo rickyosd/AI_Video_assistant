@@ -1,3 +1,4 @@
+
 streamlit
 langchain
 langchain-core
@@ -16,5 +17,4 @@ audioop-lts; python_version >= "3.13"
 python-dotenv
 requests
 faster-whisper
-numpy
 numpy
